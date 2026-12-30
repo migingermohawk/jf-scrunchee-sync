@@ -1,0 +1,107 @@
+<div id="scrunchSyncPage" data-role="page"
+    class="page type-interior pluginConfigurationPage ssPage"
+    data-require="emby-input,emby-button,emby-select,emby-checkbox"
+    data-controller="__plugin/scrunchsyncjs">
+    <div data-role="content">
+        <div class="content-primary">
+            <style>
+                /* Layout only: colours, fields and lists come from Jellyfin's own theme, dark or light. */
+                .ssPage { --ssLine: color-mix(in srgb, currentColor 14%, transparent); --ssAccent: #00a4dc; --ssGood: #43a047; --ssBad: #e53935; }
+                /* Jellyfin's content wrapper clips overflow, which stops the side list and the save bar from sticking. */
+                .ssPage > [data-role="content"] { overflow: visible !important; }
+                .ssPage .ssTop { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
+                .ssPage .ssTop .sectionTitle { margin: 0.3em 0; }
+                .ssPage .ssMenuButton { display: none; align-items: center; gap: 0.3em; margin-left: auto; }
+                .ssPage .ssLayout { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 2.5em; align-items: start; margin-top: 1em; }
+                .ssPage .ssSide { position: sticky; top: 4.5em; margin: 0; }
+                .ssPage .listItem { box-sizing: border-box; }
+                .ssPage .ssSide .listItem { width: 100%; border-radius: 0.2em; }
+                .ssPage .ssSide .listItem[aria-current="page"],
+                .ssPage .ssSide .listItem[aria-current="page"] .material-icons { color: var(--ssAccent); }
+                .ssPage .ssMain { min-width: 0; max-width: 56em; }
+                .ssPage .ssAreaIntro { opacity: 0.75; margin: 0 0 2em; }
+                .ssPage .ssSection { margin: 0 0 2.8em; }
+                .ssPage .ssEditor { margin: 0 0 1.8em; }
+                .ssPage .ssEditor .inputContainer:last-child, .ssPage .ssEditor .selectContainer:last-child { margin-bottom: 0; }
+                .ssPage .ssSection > h3 { display: flex; align-items: center; gap: 0.7em; flex-wrap: wrap; margin: 0 0 1em; }
+                .ssPage .ssSection > h3 .ssTestResult { font-size: 0.8em; font-weight: normal; display: inline-flex; align-items: center; gap: 0.3em; }
+                .ssPage .ssSection > h3 .material-icons { font-size: 1.2em; min-height: 0; min-width: 0; }
+                .ssPage .ssGood { color: var(--ssGood); }
+                .ssPage .ssBad { color: var(--ssBad); }
+                .ssPage .ssFieldError { color: var(--ssBad); margin-top: 0.3em; }
+                .ssPage .ssNote { margin: 0 0 1.5em; }
+                .ssPage .ssLink { color: var(--ssAccent); cursor: pointer; background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; }
+                .ssPage .ssRows { border-top: 1px solid var(--ssLine); margin: 0.5em 0 1em; }
+                .ssPage .ssRow { display: flex; align-items: center; gap: 0.5em; padding: 0.25em 0; border-bottom: 1px solid var(--ssLine); }
+                .ssPage .ssRow .ssGrow { flex: 1; min-width: 0; }
+                .ssPage .ssRow.ssDragging { opacity: 0.4; }
+                .ssPage .ssRow .checkboxContainer { margin: 0; }
+                .ssPage .ssRow .emby-checkbox-label { height: auto; min-height: 1.85em; }
+                .ssPage .ssItem { padding: 1em 0 0.5em; border-bottom: 1px solid var(--ssLine); }
+                .ssPage .ssItem:first-child { border-top: 1px solid var(--ssLine); }
+                .ssPage .ssItemHead { display: flex; align-items: center; gap: 0.5em; margin-bottom: 0.8em; }
+                .ssPage .ssItemHead h4 { margin: 0; flex: 1; }
+                .ssPage .ssPicker { max-height: 18em; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 0 1em; border: 1px solid var(--ssLine); border-radius: 0.2em; padding: 0.5em; margin: 0.5em 0; }
+                .ssPage .ssPicker .checkboxContainer { margin: 0.2em 0; }
+                .ssPage .ssButtons { display: flex; gap: 0.8em; flex-wrap: wrap; align-items: center; margin: 0.5em 0 1em; }
+                .ssPage .ssButtons .emby-button, .ssPage .ssSection > h3 .emby-button { margin: 0; }
+                .ssPage .ssPeopleLayout { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 2em; align-items: start; }
+                .ssPage .ssPeopleList { margin: 0; position: sticky; top: 4.5em; }
+                .ssPage .ssPeopleList .listItem, .ssPage .ssSection .paperList .listItem { width: 100%; }
+                .ssPage .ssPeopleList .listItem[aria-current="true"] .listItemBodyText:first-child,
+                .ssPage .ssPeopleList .listItem[aria-current="true"] > .material-icons { color: var(--ssAccent); }
+                .ssPage .ssPersonHead { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
+                .ssPage .ssPersonHead h3 { margin: 0; flex: 1; font-size: 1.4em; }
+                .ssPage .ssPersonHead .emby-button span, .ssPage .ssFilter .emby-button span { display: inline-flex; align-items: center; gap: 0.3em; }
+                .ssPage .ssPersonArea { margin: 2em 0 0.8em; padding-bottom: 0.3em; border-bottom: 1px solid var(--ssLine); }
+                .ssPage .ssPerson .ssSection { margin-bottom: 1.5em; }
+                .ssPage .ssPerson .ssSection > h4 { margin: 0 0 0.8em; display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+                .ssPage .ssFilter .emby-button[aria-pressed="true"] { background: var(--ssAccent); color: #fff; }
+                .ssPage .ssOwn { border-left: 2px solid var(--ssLine); padding-left: 1em; margin: -0.6em 0 1.6em; }
+                .ssPage .ssTag { color: var(--ssAccent); }
+                .ssPage .ssWarn { color: #fb8c00; }
+                .ssPage .ssExceptions { margin: -0.8em 0 1.4em; }
+                .ssPage .ssPreview { border-top: 1px solid var(--ssLine); }
+                .ssPage .ssPreviewRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 8em; gap: 0.3em 1em; padding: 0.5em 0; border-bottom: 1px solid var(--ssLine); align-items: baseline; }
+                .ssPage .ssPreviewValue { overflow-wrap: anywhere; }
+                .ssPage .ssSection .paperList .listItem .emby-button, .ssPage .ssSection .paperList .listItem .ssLink { margin: 0 0.5em; flex-shrink: 0; }
+                .ssPage .ssVersion { opacity: 0.75; margin-top: -0.5em; }
+                .ssPage .ssFeatures { margin: 0; padding-left: 1.4em; }
+                .ssPage .ssFeatures li { margin: 0 0 0.6em; }
+                .ssPage .ssSaveBar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 1em; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 0.8em 1em; margin-top: 1em; background: var(--ssBg, inherit); border-top: 1px solid var(--ssLine); }
+                .ssPage .ssSaveBar[hidden] { display: none; }
+                .ssPage .ssSaveBar .ssSaveText { margin-right: auto; }
+                .ssPage .ssSaveBar .emby-button { margin: 0; }
+                @media (max-width: 50em) {
+                    .ssPage .ssLayout { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 0.5em; }
+                    .ssPage .ssMenuButton { display: flex; width: 100%; justify-content: space-between; margin: 0 0 0.5em; }
+                    .ssPage .ssSide { display: none; position: static; width: 100%; margin: 0 0 1em; }
+                    .ssPage.ssMenuOpen .ssSide { display: block; }
+                    .ssPage .ssPeopleLayout { grid-template-columns: minmax(0, 1fr); gap: 1em; }
+                    .ssPage .ssPeopleList { position: static; }
+                    .ssPage .ssPreviewRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+                    .ssPage .ssPreviewRow > .fieldDescription { grid-column: 1 / -1; margin: 0; }
+                }
+            </style>
+
+            <div class="ssTop">
+                <h2 class="sectionTitle">Scrunchee Sync</h2>
+                <button is="emby-button" type="button" class="raised ssMenuButton" aria-expanded="false" aria-controls="ssSide">
+                    <span class="ssMenuCurrent">Overview</span>
+                    <span class="material-icons expand_more" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <div class="ssLayout">
+                <nav class="paperList ssSide" id="ssSide" aria-label="Scrunchee Sync areas"></nav>
+                <div class="ssMain" aria-live="polite"></div>
+            </div>
+
+            <div class="ssSaveBar" hidden>
+                <span class="ssSaveText"></span>
+                <button is="emby-button" type="button" class="raised ssDiscard"><span>Discard</span></button>
+                <button is="emby-button" type="button" class="raised button-submit ssSave"><span>Save</span></button>
+            </div>
+        </div>
+    </div>
+</div>

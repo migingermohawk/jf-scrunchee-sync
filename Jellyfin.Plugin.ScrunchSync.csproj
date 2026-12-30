@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Jellyfin.Plugin.ScrunchSync</RootNamespace>
+    <!-- Must match build.yaml's version - Jellyfin reads the loaded
+         plugin's version from the compiled assembly's own metadata, not
+         from meta.json, so these two need to be bumped together. -->
+    <Version>1.0.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.7.0</FileVersion>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <!-- No build machine paths inside the DLL. -->
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pinned to the exact server version this plugin was built and tested
+         against (10.11.11) - a mismatched version makes Jellyfin report the
+         plugin as NotSupported rather than a compile-time problem. -->
+    <PackageReference Include="Jellyfin.Controller" Version="10.11.11">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="Jellyfin.Model" Version="10.11.11">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tests are their own project. -->
+    <Compile Remove="tests/**" />
+    <None Remove="tests/**" />
+    <InternalsVisibleTo Include="Jellyfin.Plugin.ScrunchSync.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration/syncpage.html" />
+    <EmbeddedResource Include="Configuration/syncpage.js" />
+  </ItemGroup>
+
+</Project>

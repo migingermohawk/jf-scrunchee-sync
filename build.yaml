@@ -1,0 +1,43 @@
+---
+name: "Scrunchee Sync"
+guid: "4a69c8aa-f72f-4868-87dc-c484dc3f912d"
+version: "1.0.0.0"
+targetAbi: "10.11.0.0"
+framework: "net9.0"
+overview: "Set up the Scrunchee app for everyone on the server: shared services, settings and permissions"
+description: >
+  The server-side companion to the Scrunchee app. An admin sets the shared
+  services (TMDB, Trakt, Simkl, Seerr, Scrob), most of the app's settings
+  and who may do what, once, from a page in the Jellyfin dashboard - as a
+  server default with per-person overrides - instead of on every device.
+  It also runs the Seerr and library actions the app needs the server for.
+  The TMDB, Seerr and Forgejo keys stay on the server (the app reaches
+  those services through the plugin, with a shared cache for TMDB pictures
+  and update files); every signed-in profile receives the Trakt and Simkl
+  app keys.
+category: "General"
+owner: "scrunchee"
+artifacts:
+- "Jellyfin.Plugin.ScrunchSync.dll"
+changelog: >
+  1.0.7.0: Choose which rows the app's Search page shows before anything is
+  typed, and whether it keeps recent searches. Needs app 0.86.5 or newer.
+
+  1.0.6.0: The Test button for Scrob works: a correct address no longer
+  shows as a redirect.
+
+  1.0.5.0: An About area on the settings page: the version running, what
+  the plugin does, and links to its GitHub page, NFO Manager and the
+  Scrunchee app.
+
+  1.0.4.0: One library refreshed from the app only if the person can see it;
+  people no longer on the server are marked, with one Clean up; tag rules
+  can be reordered.
+
+  1.0.3.0: A new settings page with People, Preview, Test buttons and each
+  person's last sync; service keys are never shown again; a reset for the
+  Send to & Remote keys; cancelling a request keeps downloaded files unless
+  an administrator or request manager deletes them; safer calls to Seerr,
+  Radarr and Sonarr.
+
+  1.0.0.0: First public release.

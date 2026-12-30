@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Run on a newer runtime when 9.0 is not installed. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <!-- The plugin leaves these out (the server provides them); the tests need them. -->
+    <PackageReference Include="Jellyfin.Controller" Version="10.11.11" />
+    <PackageReference Include="Jellyfin.Model" Version="10.11.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Jellyfin.Plugin.ScrunchSync.csproj" />
+    <None Include="policy-matrix.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('policy-matrix.txt')" />
+    <None Include="keys-response-fields.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('keys-response-fields.txt')" />
+    <None Include="../Configuration/syncpage.js" Link="syncpage.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../build.yaml" Link="build.yaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../manifest.json" Link="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "4a69c8aa-f72f-4868-87dc-c484dc3f912d",
+    "name": "Scrunchee Sync",
+    "description": "The server-side companion to the Scrunchee app. An admin sets the shared services (TMDB, Trakt, Simkl, Seerr, Scrob), most of the app's settings and who may do what, once, from a page in the Jellyfin dashboard - as a server default with per-person overrides - instead of on every device. It also runs the Seerr and library actions the app needs the server for. The TMDB, Seerr and Forgejo keys stay on the server (the app reaches those services through the plugin, with a shared cache for TMDB pictures and update files); every signed-in profile receives the Trakt and Simkl app keys.",
+    "overview": "Set up the Scrunchee app for everyone on the server: shared services, settings and permissions",
+    "owner": "scrunchee",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/migingermohawk/jf-scrunchee-sync/main/icon.png",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "First public release.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/migingermohawk/jf-scrunchee-sync/releases/download/v1.0.0.0/scrunchee-sync_1.0.0.0.zip",
+        "checksum": "4342e8e07bcd2dc3bc01618de83aa9d0",
+        "timestamp": "2026-12-29T13:13:00Z"
+      }
+    ]
+  }
+]
